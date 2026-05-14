@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vayexe · dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Unbounded:wght@300;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080b0f;
+    --bg2: #0d1117;
+    --bg3: #111820;
+    --border: #1e2a38;
+    --border2: #243040;
+    --text: #c9d8e8;
+    --muted: #4a6278;
+    --dim: #2a3a4a;
+    --green: #4ade80;
+    --green-dim: #14532d;
+    --green-glow: rgba(74,222,128,0.12);
+    --red: #f87171;
+    --red-dim: #450a0a;
+    --yellow: #fbbf24;
+    --yellow-dim: #451a03;
+    --blue: #60a5fa;
+    --blue-dim: #1e3a5f;
+    --accent: #38bdf8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    padding: 2rem;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px;
+    left: -200px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(56,189,248,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* HEADER */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-icon {
+    width: 38px;
+    height: 38px;
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    background: var(--bg3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .logo-text {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: 0.02em;
+  }
+
+  .logo-sub {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-weight: 300;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .clock {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .clock-time {
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: 0.05em;
+  }
+
+  .status-all-ok {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: var(--green);
+    background: var(--green-glow);
+    border: 1px solid rgba(74,222,128,0.2);
+    padding: 6px 12px;
+    border-radius: 6px;
+  }
+
+  .pulse {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .grid-wide {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .card:hover {
+    border-color: var(--border2);
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.1s; }
+  .card:nth-child(3) { animation-delay: 0.15s; }
+  .card:nth-child(4) { animation-delay: 0.2s; }
+  .card:nth-child(5) { animation-delay: 0.25s; }
+
+  .card-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* STAT CARDS */
+  .stat-value {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-unit {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  .stat-bar-wrap {
+    margin-top: 14px;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .stat-bar {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+
+  /* SERVICES */
+  .service-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .service-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .service-row:first-child { padding-top: 0; }
+
+  .service-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .dot-green { background: var(--green); box-shadow: 0 0 6px rgba(74,222,128,0.5); }
+  .dot-red { background: var(--red); box-shadow: 0 0 6px rgba(248,113,113,0.5); }
+  .dot-yellow { background: var(--yellow); box-shadow: 0 0 6px rgba(251,191,36,0.5); }
+
+  .service-name {
+    flex: 1;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .service-port {
+    font-size: 10px;
+    color: var(--muted);
+    background: var(--bg3);
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .service-uptime {
+    font-size: 10px;
+    color: var(--muted);
+    min-width: 60px;
+    text-align: right;
+  }
+
+  /* MINI CHART */
+  .mini-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 40px;
+    margin-top: 14px;
+  }
+
+  .bar {
+    flex: 1;
+    border-radius: 2px 2px 0 0;
+    background: var(--blue-dim);
+    border-top: 1px solid var(--blue);
+    transition: height 0.5s ease;
+  }
+
+  /* LOG */
+  .log-entry {
+    display: flex;
+    gap: 12px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .log-entry:last-child { border-bottom: none; }
+
+  .log-time {
+    color: var(--muted);
+    flex-shrink: 0;
+    width: 50px;
+  }
+
+  .log-level {
+    flex-shrink: 0;
+    width: 40px;
+    font-weight: 500;
+  }
+
+  .log-ok { color: var(--green); }
+  .log-warn { color: var(--yellow); }
+  .log-err { color: var(--red); }
+  .log-info { color: var(--blue); }
+
+  .log-msg { color: var(--text); opacity: 0.7; }
+
+  /* QUICK LINKS */
+  .links-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .link-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 500;
+    transition: border-color 0.2s, background 0.2s;
+    cursor: pointer;
+  }
+
+  .link-item:hover {
+    border-color: var(--accent);
+    background: rgba(56,189,248,0.05);
+    color: var(--accent);
+  }
+
+  .link-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  /* UPTIME BLOCKS */
+  .uptime-blocks {
+    display: flex;
+    gap: 3px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .uptime-block {
+    width: 12px;
+    height: 20px;
+    border-radius: 2px;
+    background: var(--green-dim);
+    border-top: 2px solid var(--green);
+    opacity: 0.7;
+  }
+
+  .uptime-block.down {
+    background: var(--red-dim);
+    border-top-color: var(--red);
+  }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div>
+      <div class="logo-text">vayexe@arch</div>
+      <div class="logo-sub">local infrastructure dashboard</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="clock">
+      <div class="clock-time" id="clock">00:00:00</div>
+      <div id="date">loading...</div>
+    </div>
+    <div class="status-all-ok">
+      <div class="pulse"></div>
+      all systems operational
+    </div>
+  </div>
+</div>
+
+<!-- ROW 1: stats -->
+<div class="grid">
+  <div class="card">
+    <div class="card-label">CPU</div>
+    <div class="stat-value" style="color:#60a5fa">23<span class="stat-unit">%</span></div>
+    <div style="font-size:10px;color:var(--muted);margin-top:4px">Intel Core i5 · 4 cores</div>
+    <div class="stat-bar-wrap"><div class="stat-bar" style="width:23%;background:var(--blue)"></div></div>
+    <div class="mini-chart" id="cpu-chart"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Memory</div>
+    <div class="stat-value" style="color:#a78bfa">6.2<span class="stat-unit">GB / 16GB</span></div>
+    <div style="font-size:10px;color:var(--muted);margin-top:4px">39% used · 9.8GB free</div>
+    <div class="stat-bar-wrap"><div class="stat-bar" style="width:39%;background:#a78bfa"></div></div>
+    <div class="mini-chart" id="mem-chart"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Disk</div>
+    <div class="stat-value" style="color:#34d399">124<span class="stat-unit">GB / 512GB</span></div>
+    <div style="font-size:10px;color:var(--muted);margin-top:4px">24% used · 388GB free</div>
+    <div class="stat-bar-wrap"><div class="stat-bar" style="width:24%;background:#34d399"></div></div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <div style="font-size:10px;color:var(--muted)">/ → ext4</div>
+      <div style="font-size:10px;color:var(--muted)">/home → ext4</div>
+    </div>
+  </div>
+</div>
+
+<!-- ROW 2: services + log -->
+<div class="grid-wide">
+  <div class="card">
+    <div class="card-label">Services</div>
+
+    <div class="service-row">
+      <div class="service-dot dot-green"></div>
+      <div class="service-name">nginx</div>
+      <div class="service-port">:8080</div>
+      <div class="service-uptime">up 2d 4h</div>
+    </div>
+    <div class="service-row">
+      <div class="service-dot dot-green"></div>
+      <div class="service-name">gitea</div>
+      <div class="service-port">:3000</div>
+      <div class="service-uptime">up 2d 4h</div>
+    </div>
+    <div class="service-row">
+      <div class="service-dot dot-green"></div>
+      <div class="service-name">postgres</div>
+      <div class="service-port">:5432</div>
+      <div class="service-uptime">up 1d 18h</div>
+    </div>
+    <div class="service-row">
+      <div class="service-dot dot-green"></div>
+      <div class="service-name">redis</div>
+      <div class="service-port">:6379</div>
+      <div class="service-uptime">up 1d 18h</div>
+    </div>
+    <div class="service-row">
+      <div class="service-dot dot-green"></div>
+      <div class="service-name">sshd</div>
+      <div class="service-port">:22</div>
+      <div class="service-uptime">up 2d 4h</div>
+    </div>
+    <div class="service-row">
+      <div class="service-dot dot-yellow"></div>
+      <div class="service-name">webhook.py</div>
+      <div class="service-port">:9000</div>
+      <div class="service-uptime">up 3h 12m</div>
+    </div>
+
+    <div style="margin-top:14px">
+      <div style="font-size:10px;color:var(--muted);margin-bottom:8px">90-day uptime</div>
+      <div class="uptime-blocks" id="uptime-blocks"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Recent logs</div>
+    <div class="log-entry">
+      <span class="log-time">14:32</span>
+      <span class="log-level log-ok">OK</span>
+      <span class="log-msg">deploy.sh completed</span>
+    </div>
+    <div class="log-entry">
+      <span class="log-time">14:31</span>
+      <span class="log-level log-info">→</span>
+      <span class="log-msg">git pull origin master</span>
+    </div>
+    <div class="log-entry">
+      <span class="log-time">14:31</span>
+      <span class="log-level log-info">→</span>
+      <span class="log-msg">webhook received push</span>
+    </div>
+    <div class="log-entry">
+      <span class="log-time">11:04</span>
+      <span class="log-level log-ok">OK</span>
+      <span class="log-msg">postgres healthcheck</span>
+    </div>
+    <div class="log-entry">
+      <span class="log-time">09:15</span>
+      <span class="log-level log-warn">!</span>
+      <span class="log-msg">redis memory 80%</span>
+    </div>
+    <div class="log-entry">
+      <span class="log-time">08:00</span>
+      <span class="log-level log-ok">OK</span>
+      <span class="log-msg">daily backup done</span>
+    </div>
+    <div class="log-entry">
+      <span class="log-time">03:00</span>
+      <span class="log-level log-info">i</span>
+      <span class="log-msg">system update check</span>
+    </div>
+  </div>
+</div>
+
+<!-- ROW 3: links -->
+<div class="grid-3">
+  <div class="card">
+    <div class="card-label">Quick links</div>
+    <div class="links-grid">
+      <a class="link-item" href="http://localhost:3000">
+        <div class="link-icon" style="background:#1a2a1a;color:#4ade80">⎇</div>
+        Gitea
+      </a>
+      <a class="link-item" href="http://localhost:8080">
+        <div class="link-icon" style="background:#1a1a2a;color:#60a5fa">◈</div>
+        Startpage
+      </a>
+      <a class="link-item" href="https://wiki.archlinux.org">
+        <div class="link-icon" style="background:#2a1a1a;color:#f87171">▲</div>
+        Arch Wiki
+      </a>
+      <a class="link-item" href="https://github.com">
+        <div class="link-icon" style="background:#1e1e1e;color:#c9d8e8">◉</div>
+        GitHub
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">Network</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;font-size:11px">
+        <span style="color:var(--muted)">local ip</span>
+        <span style="color:var(--accent)">192.168.1.42</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px">
+        <span style="color:var(--muted)">hostname</span>
+        <span>vayexe@arch</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px">
+        <span style="color:var(--muted)">ssh</span>
+        <span style="color:var(--green)">listening :22</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px">
+        <span style="color:var(--muted)">ping google</span>
+        <span style="color:var(--green)">8ms ✓</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px">
+        <span style="color:var(--muted)">docker</span>
+        <span style="color:var(--green)">4 running</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">System</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;font-size:11px">
+        <span style="color:var(--muted)">os</span>
+        <span>Arch Linux</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px">
+        <span style="color:var(--muted)">kernel</span>
+        <span style="color:var(--muted)">6.9.3-arch1</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px">
+        <span style="color:var(--muted)">shell</span>
+        <span style="color:var(--green)">zsh + starship ✓</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px">
+        <span style="color:var(--muted)">uptime</span>
+        <span id="uptime-text">2d 4h 17m</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px">
+        <span style="color:var(--muted)">packages</span>
+        <span style="color:var(--muted)">1,247 (pacman)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <span>vayexe · arch linux · local dashboard</span>
+  <span id="footer-time">last updated: --:--:--</span>
+</div>
+
+<script>
+  // clock
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent =
+      now.toTimeString().slice(0,8);
+    document.getElementById('date').textContent =
+      now.toLocaleDateString('ru-RU', {weekday:'short', day:'numeric', month:'short'});
+    document.getElementById('footer-time').textContent =
+      'last updated: ' + now.toTimeString().slice(0,8);
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // uptime ticker
+  let uptimeSeconds = 2 * 86400 + 4 * 3600 + 17 * 60;
+  setInterval(() => {
+    uptimeSeconds++;
+    const d = Math.floor(uptimeSeconds / 86400);
+    const h = Math.floor((uptimeSeconds % 86400) / 3600);
+    const m = Math.floor((uptimeSeconds % 3600) / 60);
+    document.getElementById('uptime-text').textContent = d + 'd ' + h + 'h ' + m + 'm';
+  }, 60000);
+
+  // mini charts
+  function makeChart(id, color, vals) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = '';
+    vals.forEach(v => {
+      const b = document.createElement('div');
+      b.className = 'bar';
+      b.style.height = v + '%';
+      b.style.background = color + '22';
+      b.style.borderTopColor = color;
+      el.appendChild(b);
+    });
+  }
+
+  makeChart('cpu-chart', '#60a5fa', [18,25,31,20,15,28,23,19,22,26,20,23,25,21,23]);
+  makeChart('mem-chart', '#a78bfa', [35,37,38,39,40,38,37,39,41,38,37,40,39,38,39]);
+
+  // uptime blocks
+  const blocks = document.getElementById('uptime-blocks');
+  for (let i = 0; i < 90; i++) {
+    const b = document.createElement('div');
+    b.className = 'uptime-block' + (Math.random() < 0.03 ? ' down' : '');
+    blocks.appendChild(b);
+  }
+</script>
+</body>
+</html>
